@@ -3,98 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora Matemática</title>
-    <script src="https://cloudflare.com"></script>
+    <title>Calculadora Pro</title>
     <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
         body {
-            font-family: system-ui, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
-            background-color: #f4f4f9;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
         }
         .calculadora {
-            background: #22252a;
-            padding: 20px;
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 24px;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            width: 340px;
+        }
+        .pantalla-contenedor {
+            background: #0f172a;
             border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            width: 320px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 95px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        #historial {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            min-height: 20px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         #pantalla {
             width: 100%;
-            height: 60px;
-            background: #17191c;
-            color: #ffffff;
+            background: transparent;
+            color: #f8fafc;
             border: none;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            padding: 10px 15px;
-            font-size: 1.5rem;
+            font-size: 2.2rem;
+            font-weight: 600;
             text-align: right;
-            box-sizing: border-box;
+            outline: none;
         }
         .botones {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
+            gap: 12px;
         }
         button {
-            padding: 18px;
-            font-size: 1.2rem;
+            height: 60px;
+            font-size: 1.25rem;
+            font-weight: 500;
             border: none;
-            border-radius: 8px;
+            border-radius: 16px;
             cursor: pointer;
-            background: #2f333a;
-            color: white;
-            transition: background 0.15s;
+            background: #334155;
+            color: #f8fafc;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
         }
         button:hover {
-            background: #3e434c;
+            background: #475569;
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(1px);
         }
         .operador {
-            background: #3b4252;
-            color: #88c0d0;
-            font-weight: bold;
+            background: #1e293b;
+            color: #38bdf8;
+            font-weight: 600;
+        }
+        .operador:hover {
+            background: #273549;
         }
         .limpiar {
-            background: #bf616a;
-            color: white;
+            background: rgba(244, 63, 94, 0.2);
+            color: #fb7185;
+            font-weight: 600;
         }
         .limpiar:hover {
-            background: #d08770;
+            background: rgba(244, 63, 94, 0.35);
         }
         .igual {
-            background: #2ea44f;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
             color: white;
             grid-column: span 2;
-            font-weight: bold;
+            font-weight: 700;
+            font-size: 1.5rem;
         }
         .igual:hover {
-            background: #2c974b;
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
         }
     </style>
 </head>
 <body>
 
 <div class="calculadora">
-    <input type="text" id="pantalla" placeholder="0" readonly>
+    <div class="pantalla-contenedor">
+        <div id="historial"></div>
+        <input type="text" id="pantalla" value="0" readonly>
+    </div>
+    
     <div class="botones">
-        <button class="limpiar" onclick="limpiar()">C</button>
+        <button class="limpiar" onclick="limpiar()">AC</button>
         <button class="limpiar" onclick="borrar()">⌫</button>
         <button class="operador" onclick="agregar('(')">(</button>
         <button class="operador" onclick="agregar(')')">)</button>
 
-        <button class="operador" onclick="agregar('sqrt(')">√</button>
+        <button class="operador" onclick="agregar('√(')">√</button>
         <button class="operador" onclick="agregar('^')">^</button>
         <button class="operador" onclick="agregar('%')">%</button>
-        <button class="operador" onclick="agregar('/')">÷</button>
+        <button class="operador" onclick="agregar('÷')">÷</button>
 
         <button onclick="agregar('7')">7</button>
         <button onclick="agregar('8')">8</button>
         <button onclick="agregar('9')">9</button>
-        <button class="operador" onclick="agregar('*')">×</button>
+        <button class="operador" onclick="agregar('×')">×</button>
 
         <button onclick="agregar('4')">4</button>
         <button onclick="agregar('5')">5</button>
@@ -114,33 +150,88 @@
 
 <script>
     const pantalla = document.getElementById('pantalla');
+    const historial = document.getElementById('historial');
+    let recienCalculado = false;
 
     function agregar(valor) {
-        if (pantalla.value === 'Error') pantalla.value = '';
+        if (pantalla.value === 'Error' || (pantalla.value === '0' && !isNaN(valor))) {
+            pantalla.value = '';
+        }
+        if (recienCalculado && !isNaN(valor)) {
+            pantalla.value = '';
+        }
+        recienCalculado = false;
         pantalla.value += valor;
     }
 
     function limpiar() {
-        pantalla.value = '';
+        pantalla.value = '0';
+        historial.innerText = '';
+        recienCalculado = false;
     }
 
     function borrar() {
-        if (pantalla.value === 'Error') {
-            pantalla.value = '';
+        if (pantalla.value === 'Error' || pantalla.value.length <= 1) {
+            pantalla.value = '0';
         } else {
             pantalla.value = pantalla.value.slice(0, -1);
         }
     }
 
     function calcular() {
-        if (!pantalla.value) return;
+        let expr = pantalla.value;
+        if (!expr || expr === 'Error') return;
+
+        // Cierra automáticamente paréntesis que hayan quedado abiertos (ej: √(9 -> √(9))
+        const abiertos = (expr.match(/\(/g) || []).length;
+        const cerrados = (expr.match(/\)/g) || []).length;
+        if (abiertos > cerrados) {
+            expr += ')'.repeat(abiertos - cerrados);
+        }
+
         try {
-            const resultado = math.evaluate(pantalla.value);
-            pantalla.value = resultado;
-        } catch (error) {
+            // Traducimos los símbolos bonitos a código matemático real
+            let formula = expr
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/−/g, '-')
+                .replace(/\^/g, '**')
+                .replace(/√\(/g, 'Math.sqrt(')
+                .replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+
+            // Multiplicación implícita: ej. 2(3) o 2√(9) -> 2*(3) o 2*Math.sqrt(9)
+            formula = formula.replace(/(\d)(\(|Math)/g, '$1*$2');
+
+            const resultado = Function('"use strict";return (' + formula + ')')();
+
+            if (!isFinite(resultado) || isNaN(resultado)) {
+                throw new Error("Operación inválida");
+            }
+
+            // Redondear decimales largos (ej: 0.1 + 0.2)
+            const resultadoLimpio = Math.round(resultado * 1000000000) / 1000000000;
+
+            historial.innerText = expr + ' =';
+            pantalla.value = resultadoLimpio;
+            recienCalculado = true;
+        } catch (e) {
             pantalla.value = 'Error';
         }
     }
+
+    // Soporte para teclado físico
+    document.addEventListener('keydown', (e) => {
+        if ((e.key >= '0' && e.key <= '9') || e.key === '.' || e.key === '(' || e.key === ')') {
+            agregar(e.key);
+        } else if (e.key === '+') agregar('+');
+        else if (e.key === '-') agregar('-');
+        else if (e.key === '*') agregar('×');
+        else if (e.key === '/') { e.preventDefault(); agregar('÷'); }
+        else if (e.key === '^') agregar('^');
+        else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcular(); }
+        else if (e.key === 'Backspace') borrar();
+        else if (e.key === 'Escape') limpiar();
+    });
 </script>
 
 </body>
