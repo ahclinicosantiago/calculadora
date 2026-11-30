@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora Matemática</title>
-    <!-- Cargamos la librería Math.js -->
     <script src="https://cloudflare.com"></script>
     <style>
         body {
@@ -16,93 +15,130 @@
             margin: 0;
             background-color: #f4f4f9;
         }
-        .card {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
+        .calculadora {
+            background: #22252a;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 320px;
         }
-        input {
-            width: 90%;
-            padding: 12px;
-            margin: 15px 0;
-            border: 2px solid #ddd;
+        #pantalla {
+            width: 100%;
+            height: 60px;
+            background: #17191c;
+            color: #ffffff;
+            border: none;
             border-radius: 8px;
-            font-size: 1rem;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            font-size: 1.5rem;
+            text-align: right;
+            box-sizing: border-box;
+        }
+        .botones {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
         }
         button {
-            background-color: #2ea44f;
-            color: white;
+            padding: 18px;
+            font-size: 1.2rem;
             border: none;
-            padding: 12px 24px;
             border-radius: 8px;
-            font-size: 1rem;
             cursor: pointer;
-            width: 100%;
+            background: #2f333a;
+            color: white;
+            transition: background 0.15s;
         }
         button:hover {
-            background-color: #2c974b;
+            background: #3e434c;
         }
-        #resultado {
-            margin-top: 20px;
-            font-size: 1.2rem;
+        .operador {
+            background: #3b4252;
+            color: #88c0d0;
             font-weight: bold;
-            color: #333;
-            min-height: 1.5em;
         }
-        .ejemplos {
-            margin-top: 15px;
-            font-size: 0.85rem;
-            color: #666;
-            text-align: left;
+        .limpiar {
+            background: #bf616a;
+            color: white;
+        }
+        .limpiar:hover {
+            background: #d08770;
+        }
+        .igual {
+            background: #2ea44f;
+            color: white;
+            grid-column: span 2;
+            font-weight: bold;
+        }
+        .igual:hover {
+            background: #2c974b;
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>Resolutor Matemático</h2>
-    <input type="text" id="operacion" placeholder="Ej: sqrt(144) + 5^2" onkeypress="if(event.key === 'Enter') resolver()">
-    <button onclick="resolver()">Calcular</button>
-    <div id="resultado"></div>
-    
-    <div class="ejemplos">
-        <strong>Prueba escribir:</strong>
-        <ul>
-            <li>Aritmética: <code>(15 * 4) / 3 + 2^3</code></li>
-            <li>Raíces y trig: <code>sqrt(81) + sin(45 deg)</code></li>
-            <li>Derivadas: <code>derivative('x^2 + 3x', 'x')</code></li>
-            <li>Simplificar: <code>simplify('2x + 3x + 5')</code></li>
-        </ul>
+<div class="calculadora">
+    <input type="text" id="pantalla" placeholder="0" readonly>
+    <div class="botones">
+        <button class="limpiar" onclick="limpiar()">C</button>
+        <button class="limpiar" onclick="borrar()">⌫</button>
+        <button class="operador" onclick="agregar('(')">(</button>
+        <button class="operador" onclick="agregar(')')">)</button>
+
+        <button class="operador" onclick="agregar('sqrt(')">√</button>
+        <button class="operador" onclick="agregar('^')">^</button>
+        <button class="operador" onclick="agregar('%')">%</button>
+        <button class="operador" onclick="agregar('/')">÷</button>
+
+        <button onclick="agregar('7')">7</button>
+        <button onclick="agregar('8')">8</button>
+        <button onclick="agregar('9')">9</button>
+        <button class="operador" onclick="agregar('*')">×</button>
+
+        <button onclick="agregar('4')">4</button>
+        <button onclick="agregar('5')">5</button>
+        <button onclick="agregar('6')">6</button>
+        <button class="operador" onclick="agregar('-')">−</button>
+
+        <button onclick="agregar('1')">1</button>
+        <button onclick="agregar('2')">2</button>
+        <button onclick="agregar('3')">3</button>
+        <button class="operador" onclick="agregar('+')">+</button>
+
+        <button onclick="agregar('0')">0</button>
+        <button onclick="agregar('.')">.</button>
+        <button class="igual" onclick="calcular()">=</button>
     </div>
 </div>
 
 <script>
-    function resolver() {
-        const entrada = document.getElementById('operacion').value;
-        const cajaResultado = document.getElementById('resultado');
-        
-        if (!entrada.trim()) {
-            cajaResultado.innerText = "Escribe una operación primero.";
-            return;
-        }
+    const pantalla = document.getElementById('pantalla');
 
+    function agregar(valor) {
+        if (pantalla.value === 'Error') pantalla.value = '';
+        pantalla.value += valor;
+    }
+
+    function limpiar() {
+        pantalla.value = '';
+    }
+
+    function borrar() {
+        if (pantalla.value === 'Error') {
+            pantalla.value = '';
+        } else {
+            pantalla.value = pantalla.value.slice(0, -1);
+        }
+    }
+
+    function calcular() {
+        if (!pantalla.value) return;
         try {
-            // Evalúa expresiones normales o simbólicas
-            let res;
-            if (entrada.startsWith('derivative') || entrada.startsWith('simplify')) {
-                res = math.evaluate(entrada).toString();
-            } else {
-                res = math.evaluate(entrada);
-            }
-            cajaResultado.style.color = "#333";
-            cajaResultado.innerText = "Resultado: " + res;
+            const resultado = math.evaluate(pantalla.value);
+            pantalla.value = resultado;
         } catch (error) {
-            cajaResultado.style.color = "#d93025";
-            cajaResultado.innerText = "Error en la fórmula. Revisa la sintaxis.";
+            pantalla.value = 'Error';
         }
     }
 </script>
